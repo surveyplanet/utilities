@@ -79,29 +79,29 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@semantic-release/commit-analyzer": "^13.0.1",
-		"@semantic-release/github": "^12.0.8",
-		"@semantic-release/npm": "^13.1.5",
+		"@semantic-release/github": "^12.0.10",
+		"@semantic-release/npm": "^13.2.0",
 		"@surveyplanet/fixtures": "^1.0.1",
 		"@surveyplanet/lint-config": "^2.0.0-alpha.3",
-		"@surveyplanet/types": "1.0.1-alpha.1",
+		"@surveyplanet/types": "1.1.0-alpha.3",
 		"@types/jsdom": "^28.0.3",
-		"@types/node": "^25.9.2",
+		"@types/node": "^25.9.9",
 		"@types/throttle-debounce": "^5.0.2",
-		"@typescript-eslint/parser": "^8.61.0",
-		"@vitest/coverage-v8": "^4.1.8",
-		"cspell": "^10.0.1",
-		"eslint": "^10.4.1",
+		"@typescript-eslint/parser": "^8.71.1",
+		"@vitest/coverage-v8": "^4.1.11",
+		"cspell": "^10.3.6",
+		"eslint": "^10.12.0",
 		"eslint-config-prettier": "^10.1.8",
-		"globals": "^17.6.0",
+		"globals": "^17.13.0",
 		"jsdom": "^29.1.1",
-		"prettier": "^3.8.4",
-		"semantic-release": "^25.0.5",
+		"prettier": "^3.9.9",
+		"semantic-release": "^25.0.9",
 		"throttle-debounce": "^5.0.2",
 		"typescript": "^5.9.3",
-		"typescript-eslint": "^8.61.0",
-		"vitest": "^4.1.8"
+		"typescript-eslint": "^8.71.1",
+		"vitest": "^4.1.11"
 	},
 	"dependencies": {
-		"pino": "^10.3.1"
+		"pino": "^10.4.0"
 	}
 }
