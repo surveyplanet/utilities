@@ -1,40 +1,46 @@
-name: Deploy utilities
+name: Publish utilities
 
-on: [push]
+on:
+  push:
+    branches:
+      - main
+      - alpha
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never cancel a push run mid-publish; only supersede stale PR runs.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  utilities:
+  quality:
     runs-on: ubuntu-latest
-
-    permissions:
-      id-token: write # Required for NPM Trusted Publishing
-      contents: write # Required for creating tags/releases
-      issues: write # Required for commenting on issues
-      pull-requests: write # Required for commenting on PRs
-
-    concurrency:
-      group: ${{ github.ref }}
-      cancel-in-progress: true
-
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: '24'
+          cache: 'npm'
 
-      - name: Install packages
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc
-          npm ci
+      # Private @surveyplanet packages need the token to install
+      - name: Configure npm auth
+        run: echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
 
       - name: Security audit
         run: npm audit --audit-level=moderate --omit=dev
 
-      - name: Build
-        run: npm run build
+      - name: Spell check
+        run: npm run spell -- --no-progress
 
       - name: Format check
         run: npm run format
@@ -42,13 +48,114 @@ jobs:
       - name: Lint check
         run: npm run lint
 
-      - name: Spell check
-        run: npm run spell
+      - name: Type check
+        run: npm run type
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Configure npm auth
+        run: echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
 
       - name: Test
         run: npm test -- run
+
+  release:
+    name: Build and publish to npm
+    needs: [quality, test]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # npm trusted publishing (OIDC)
+      contents: write # create tags and GitHub releases
+      issues: write # comment on released issues
+      pull-requests: write # comment on released PRs
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Configure npm auth
+        run: echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build
 
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run release
+
+      # semantic-release tags HEAD locally when it publishes; no tag means no release was due.
+      - name: Read released version
+        id: released
+        run: |
+          VERSION="$(git tag --points-at HEAD --list 'v*' | head -n 1)"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          if [[ -n "$VERSION" ]]; then
+            echo "::notice title=Published $VERSION::Branch: $GITHUB_REF_NAME"
+          else
+            echo "::notice title=No release::No relevant commits since the last release."
+          fi
+
+    outputs:
+      version: ${{ steps.released.outputs.version }}
+
+  notify:
+    needs: [quality, test, release]
+    # always() so it still reports when an upstream job fails; push-only because on a PR the
+    # release job is skipped, which would report a successful "publish" for each PR.
+    if: always() && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Output publish summary
+        if: needs.release.result == 'success' && needs.release.outputs.version != ''
+        run: |
+          echo "### 🚀 Publish Successful" >> $GITHUB_STEP_SUMMARY
+          echo "**${{ needs.release.outputs.version }}** was published to npm." >> $GITHUB_STEP_SUMMARY
+
+      - name: Notify via Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          if [[ -z "$DISCORD_WEBHOOK" ]]; then
+            echo "DISCORD_WEBHOOK is not configured; skipping notification."
+            exit 0
+          fi
+
+          # Fail if any upstream job failed or was cancelled
+          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            STATUS="❌ FAILED"
+          else
+            STATUS="✅ SUCCESS"
+          fi
+
+          MESSAGE="**${STATUS}** — \`${{ github.repository }}\` \`${{ github.ref_name }}\` publish${VERSION:+ (${VERSION})}
+          ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          curl -sf -X POST "$DISCORD_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n --arg content "$MESSAGE" '{content: $content}')"
