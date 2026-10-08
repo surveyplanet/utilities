@@ -82,7 +82,7 @@
 		"@semantic-release/github": "^12.0.8",
 		"@semantic-release/npm": "^13.1.5",
 		"@surveyplanet/fixtures": "^1.0.1",
-		"@surveyplanet/lint-config": "^1.1.2",
+		"@surveyplanet/lint-config": "^2.0.0-alpha.3",
 		"@surveyplanet/types": "1.0.1-alpha.1",
 		"@types/jsdom": "^28.0.3",
 		"@types/node": "^25.9.2",

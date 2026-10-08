@@ -93,7 +93,7 @@ export const transformImage = (
 	if (format) {
 		if (/\.(?:jpe?g|webp|gif|a?png|svg|avif)$/i.test(url)) {
 			console.warn(
-				`Cannot change format of legacy images with extension in file name: ${url}.`
+				`transformImage: Ignoring format '${format}' because the image URL already has a file extension (legacy image). Returning the image in its original format: ${url}`
 			);
 		} else {
 			url = `${url}.${format}`;
