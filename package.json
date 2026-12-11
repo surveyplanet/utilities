@@ -43,6 +43,7 @@
 		"./session": "./dist/session.js",
 		"./smart_sort": "./dist/smart_sort.js",
 		"./string_to_date": "./dist/string_to_date.js",
+		"./strip_markdown": "./dist/strip_markdown.js",
 		"./throttle": "./dist/throttle.js",
 		"./titleize": "./dist/titleize.js",
 		"./transform_image": "./dist/transform_image.js",
@@ -69,10 +70,14 @@
 	},
 	"prettier": "@surveyplanet/lint-config/prettier",
 	"peerDependencies": {
-		"throttle-debounce": "^5.0.0"
+		"throttle-debounce": "^5.0.0",
+		"marked": "^18.4.1"
 	},
 	"peerDependenciesMeta": {
 		"throttle-debounce": {
+			"optional": true
+		},
+		"marked": {
 			"optional": true
 		}
 	},
@@ -94,6 +99,7 @@
 		"eslint-config-prettier": "^10.1.8",
 		"globals": "^17.13.0",
 		"jsdom": "^29.1.1",
+		"marked": "^18.4.1",
 		"prettier": "^3.9.9",
 		"semantic-release": "^25.0.9",
 		"throttle-debounce": "^5.0.2",

@@ -25,6 +25,7 @@ export { ordinalSuffix } from './ordinal_suffix.js';
 export { session } from './session.js';
 export { smartSort } from './smart_sort.js';
 export { stringToDate } from './string_to_date.js';
+export { stripMarkdown } from './strip_markdown.js';
 export { throttle } from './throttle.js';
 export { truncate, type TruncateOptions } from './truncate.js';
 export { titleize } from './titleize.js';
