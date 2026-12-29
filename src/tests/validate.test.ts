@@ -318,6 +318,18 @@ describe('Validator', () => {
 			expect(errs.length).toBe(0);
 		});
 
+		it('should clear errors from multiple fields in one call', () => {
+			renderValidationError('email', 'Invalid email');
+			renderValidationError('test-select', 'Select an option');
+
+			removeAllValidationErrors();
+
+			expect(document.querySelector('.validation-error')).toBeNull();
+			expect(
+				document.querySelector('.validation-error-message')
+			).toBeNull();
+		});
+
 		it('should not validate a required email input', () => {
 			const emailInput = document.getElementById(
 				'email'
