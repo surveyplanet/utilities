@@ -649,15 +649,13 @@ export function renderValidationError(
  * @return {void}
  */
 export function removeAllValidationErrors(): void {
-	const inputs = document.getElementsByClassName('validation-error');
+	const inputs = document.querySelectorAll('.validation-error');
 
 	for (const input of inputs) {
 		input.classList.remove('validation-error');
 	}
 
-	const messages = document.getElementsByClassName(
-		'validation-error-message'
-	);
+	const messages = document.querySelectorAll('.validation-error-message');
 
 	for (const message of messages) {
 		message.parentNode?.removeChild(message);
